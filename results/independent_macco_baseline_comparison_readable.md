@@ -15,6 +15,9 @@ Scores are percentages. Each cell shows **clean / noisy**. Bold values exceed th
 | Talk2Car data | 62.8 / 61.4 | 59.4 / 57.2 |
 | Mixed, single box | 64.2 / 62.2 | 58.8 / 57.0 |
 | Mixed, OWL union mask | 64.0 / 61.2 | 59.2 / 57.2 |
+| Mixed + noise, 4 losses | **65.6** / 62.2 | 59.8 / 57.4 |
+| Mixed + noise + CML | **66.0** / 62.2 | 59.8 / 57.2 |
+| Mixed + noise + CML + individual masks | **65.8** / 62.0 | 60.0 / 57.4 |
 
 <details>
 <summary>COCO validation</summary>
@@ -28,6 +31,9 @@ Scores are percentages. Each cell shows **clean / noisy**. Bold values exceed th
 | Talk2Car data | 59.2 / 58.4 | 55.8 / 57.4 |
 | Mixed, single box | 61.6 / 58.6 | 56.2 / 57.0 |
 | Mixed, OWL union mask | 61.6 / 58.2 | 56.2 / 57.4 |
+| Mixed + noise, 4 losses | 61.2 / 59.4 | 57.2 / 57.0 |
+| Mixed + noise + CML | 61.4 / 59.6 | 57.2 / 57.0 |
+| Mixed + noise + CML + individual masks | 61.2 / 59.8 | 56.8 / 57.0 |
 
 </details>
 
@@ -44,6 +50,9 @@ Scores are percentages. Each cell shows **clean / noisy**. Bold values exceed th
 | Talk2Car data | **6.0** / **3.8** | 8.4 / **11.4** |
 | Mixed, single box | **5.6** / **3.8** | 6.6 / 8.2 |
 | Mixed, OWL union mask | **5.6** / **3.8** | 7.4 / 8.4 |
+| Mixed + noise, 4 losses | **5.0** / **4.0** | 7.6 / **13.4** |
+| Mixed + noise + CML | **5.2** / **4.0** | 7.6 / **13.4** |
+| Mixed + noise + CML + individual masks | **5.2** / **3.6** | 7.4 / **13.2** |
 
 <details>
 <summary>Talk2Car validation</summary>
@@ -57,6 +66,9 @@ Scores are percentages. Each cell shows **clean / noisy**. Bold values exceed th
 | Talk2Car data | **7.2** / **5.2** | 12.8 / 8.8 |
 | Mixed, single box | **7.2** / **5.0** | 14.2 / **18.6** |
 | Mixed, OWL union mask | **6.4** / **5.2** | 18.4 / **19.0** |
+| Mixed + noise, 4 losses | **6.6** / **6.0** | 9.6 / **18.4** |
+| Mixed + noise + CML | **6.6** / **6.0** | 9.6 / **18.4** |
+| Mixed + noise + CML + individual masks | **6.2** / **5.8** | 9.6 / **18.4** |
 
 </details>
 
@@ -71,6 +83,9 @@ Scores are percentages. Each cell shows **clean / noisy**. Bold values exceed th
 | Talk2Car data | **70.768** / **69.630** | 70.261 / 70.169 |
 | Mixed, single box | **70.057** / **69.630** | 70.788 / 70.115 |
 | Mixed, OWL union mask | **70.128** / **69.346** | 70.649 / 69.973 |
+| Mixed + noise, 4 losses | 69.417 / **69.346** | 71.000 / 70.647 |
+| Mixed + noise + CML | 69.417 / **69.417** | 71.084 / **70.705** |
+| Mixed + noise + CML + individual masks | 69.417 / **69.772** | 70.932 / 70.635 |
 
 ## Winoground and MMVP
 
@@ -83,5 +98,8 @@ Scores are percentages. Each cell shows **clean / noisy**. Bold values exceed th
 | Talk2Car data | 7.018 / 5.848 | 15.556 / 17.037 |
 | Mixed, single box | 7.602 / 5.848 | 16.296 / 16.296 |
 | Mixed, OWL union mask | 7.602 / 5.848 | 15.556 / 15.556 |
+| Mixed + noise, 4 losses | **8.772** / **7.018** | **22.222** / 14.074 |
+| Mixed + noise + CML | **8.772** / **7.018** | **22.222** / 14.074 |
+| Mixed + noise + CML + individual masks | **8.772** / **7.602** | **21.481** / 14.074 |
 
-The OWL row is the earlier **union-mask** run. The new individual-object-mask notebook has no evaluation results yet.
+The earlier OWL row used one union mask. Notebook 5 now uses separate object masks like notebook 6, but its revised run has not been evaluated yet; the displayed OWL scores remain from the earlier run. Notebook 6 trained three matched 500 COCO + 500 Talk2Car arms with pixel noise, allowing its CML and individual-mask additions to be compared within that setup.
