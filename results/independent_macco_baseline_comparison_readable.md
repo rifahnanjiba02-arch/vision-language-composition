@@ -1,0 +1,87 @@
+# MACCO baseline comparison — quick view
+
+Scores are percentages. Each cell shows **clean / noisy**. Bold values exceed the baseline on the same fixed cases; bold is a visual marker, not a significance test. The [full CSV](independent_macco_baseline_comparison.csv) retains all 60 evaluation rows, including Recall@10.
+
+## COCO
+
+### Project test
+
+| Variant | Image→text R@1 (clean / noisy) | Text→image R@1 (clean / noisy) |
+|---|---:|---:|
+| Baseline | 64.8 / 63.2 | 61.8 / 58.8 |
+| W1 weights | **65.0** / **63.6** | **63.0** / 58.2 |
+| CML | 64.8 / 63.2 | 61.8 / **59.0** |
+| Pixel noise | **66.0** / 62.8 | 60.4 / **59.8** |
+| Talk2Car data | 62.8 / 61.4 | 59.4 / 57.2 |
+| Mixed, single box | 64.2 / 62.2 | 58.8 / 57.0 |
+| Mixed, OWL union mask | 64.0 / 61.2 | 59.2 / 57.2 |
+
+<details>
+<summary>COCO validation</summary>
+
+| Variant | Image→text R@1 (clean / noisy) | Text→image R@1 (clean / noisy) |
+|---|---:|---:|
+| Baseline | 63.2 / 61.8 | 57.8 / 58.6 |
+| W1 weights | 62.8 / 61.6 | 57.2 / 58.6 |
+| CML | 63.0 / **62.0** | 57.4 / 58.4 |
+| Pixel noise | 63.2 / 61.8 | 57.6 / 58.0 |
+| Talk2Car data | 59.2 / 58.4 | 55.8 / 57.4 |
+| Mixed, single box | 61.6 / 58.6 | 56.2 / 57.0 |
+| Mixed, OWL union mask | 61.6 / 58.2 | 56.2 / 57.4 |
+
+</details>
+
+## Talk2Car
+
+### Project test
+
+| Variant | Image→text R@5 (clean / noisy) | Text→image R@5 (clean / noisy) |
+|---|---:|---:|
+| Baseline | 2.4 / 2.2 | 13.6 / 10.2 |
+| W1 weights | **2.6** / 2.2 | 13.4 / 8.2 |
+| CML | 2.4 / 2.2 | 13.6 / 10.2 |
+| Pixel noise | 2.2 / 2.2 | 7.6 / 6.4 |
+| Talk2Car data | **6.0** / **3.8** | 8.4 / **11.4** |
+| Mixed, single box | **5.6** / **3.8** | 6.6 / 8.2 |
+| Mixed, OWL union mask | **5.6** / **3.8** | 7.4 / 8.4 |
+
+<details>
+<summary>Talk2Car validation</summary>
+
+| Variant | Image→text R@5 (clean / noisy) | Text→image R@5 (clean / noisy) |
+|---|---:|---:|
+| Baseline | 3.8 / 3.0 | 22.4 / 17.8 |
+| W1 weights | 3.8 / 2.8 | 22.4 / 17.4 |
+| CML | 3.8 / 3.0 | 22.4 / 17.8 |
+| Pixel noise | 3.8 / **3.8** | 21.2 / **19.4** |
+| Talk2Car data | **7.2** / **5.2** | 12.8 / 8.8 |
+| Mixed, single box | **7.2** / **5.0** | 14.2 / **18.6** |
+| Mixed, OWL union mask | **6.4** / **5.2** | 18.4 / **19.0** |
+
+</details>
+
+## Sugar-Crepe
+
+| Variant | Relation (clean / noisy) | Attribute (clean / noisy) |
+|---|---:|---:|
+| Baseline | 69.986 / 67.212 | 71.942 / 70.647 |
+| W1 weights | 69.844 / **67.425** | 71.805 / 70.501 |
+| CML | 69.915 / **67.283** | **72.138** / 70.647 |
+| Pixel noise | 69.559 / **68.919** | **72.126** / **72.055** |
+| Talk2Car data | **70.768** / **69.630** | 70.261 / 70.169 |
+| Mixed, single box | **70.057** / **69.630** | 70.788 / 70.115 |
+| Mixed, OWL union mask | **70.128** / **69.346** | 70.649 / 69.973 |
+
+## Winoground and MMVP
+
+| Variant | Winoground Group (clean / noisy) | MMVP Avg. (clean / noisy) |
+|---|---:|---:|
+| Baseline | 8.187 / 6.433 | 20.000 / 19.259 |
+| W1 weights | 8.187 / 6.433 | 20.000 / 19.259 |
+| CML | 8.187 / 5.848 | 20.000 / 19.259 |
+| Pixel noise | 7.602 / 5.263 | 18.519 / **20.000** |
+| Talk2Car data | 7.018 / 5.848 | 15.556 / 17.037 |
+| Mixed, single box | 7.602 / 5.848 | 16.296 / 16.296 |
+| Mixed, OWL union mask | 7.602 / 5.848 | 15.556 / 15.556 |
+
+The OWL row is the earlier **union-mask** run. The new individual-object-mask notebook has no evaluation results yet.
