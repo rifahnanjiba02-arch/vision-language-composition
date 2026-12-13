@@ -1,10 +1,16 @@
-# Independent MACCO ablations and final experiment
+# Independent MACCO ablations and Arm B final model
 
 ## Aim and common setup
 
 These notebooks test small changes to one **reduced-scale MACCO training run**. They do not evaluate the authors' released checkpoint. Every trained arm starts afresh from the same original OpenAI CLIP ViT-B/32 weights; the CLIP image and text encoders and MACCO prediction heads are trained. The baseline uses 1,000 COCO image–caption pairs, batch size 32, five epochs, and 160 optimizer updates. Later arms keep that budget. This is a controlled small-scale experiment, not a reproduction of the authors' full-data training result.
 
 The completed work has two parts: **notebooks 00–05 are the ablation series**, and **notebook 06 is the final combined experiment**. Each arm evaluates its own trained encoder on the same fixed cases.
+
+### Data and training protocol
+
+The baseline selects 1,000 distinct COCO train images from the authors' annotated rows. Its 500-image validation and 500-image test pools come from separate COCO validation images. The baseline handoff fixes these rows and the Talk2Car training, validation, and test manifests for later notebooks. Mixed-data notebooks 05 and 06 select the same 500 COCO and 500 Talk2Car training rows (selection seed 505). All arms start from the original OpenAI CLIP checkpoint and train for five epochs with the same 160-update budget. AdamW uses a CLIP learning rate of `5e-7`, a prediction-head learning rate of `1e-3`, 50 warmup steps, then cosine decay. Training uses mixed precision.
+
+Training noise is added after image crop and resize in pixel space, with Gaussian standard deviation `0.07`, and pixels are clamped to `[0, 1]`. Notebook 03 applies it to every training image; notebook 06 applies it independently to each image with probability `0.5` in all three arms. The clean image remains the reconstruction target. The final Arm B uses this 50% schedule.
 
 ## Ablation series: notebooks 00–05
 
@@ -23,11 +29,11 @@ These are controlled **additions and setting changes**. Notebook 01 changes two 
 
 | Training pairs | Matched arms | Comparison | Repeats |
 |---|---|---|---:|
-| 500 COCO + 500 Talk2Car | Four losses + pixel noise → +CML → +individual object masks | Adjacent arms within the same seed | 3 seeds (0, 1, 2) |
+| 500 COCO + 500 Talk2Car | Arm A: four losses + pixel noise → **Arm B: +CML** → Arm C: +individual object masks | Adjacent arms within the same seed | 3 seeds (0, 1, 2) |
 
-The final selected model is the **last arm**, with the original four losses, mixed data, pixel noise, CML, and individual object masks. The first two arms are its internal controls.
+The final selected model is **Arm B**: original four losses, mixed data, pixel noise, and CML. Arm A is its matched control. Arm C tests the additional object-mask method; its masks are not part of the final model.
 
-Talk2Car training uses official referring expressions and target boxes. Its object, relation, and attribute tags are rule-based. In [05](05_mixed_data_owlvit_multi_mask.ipynb), OWL-ViT finds up to three additional objects mentioned in an expression. It found extra boxes in 257 of 500 selected Talk2Car rows; 599 separate object masks survived the training crop per epoch. OWL-ViT supplies boxes during training and is not used when scoring the trained CLIP encoder. The extra-object passes use the full caption; they do **not** learn separate object-to-phrase labels.
+Talk2Car training uses official referring expressions and target boxes. Its object, relation, and attribute tags are rule-based. Only the object-mask ablation arms use OWL-ViT: in [05](05_mixed_data_owlvit_multi_mask.ipynb), it finds up to three additional objects mentioned in an expression. It found extra boxes in 257 of 500 selected Talk2Car rows; 599 separate object masks survived the training crop per epoch. OWL-ViT supplies boxes during those arms' training and is not used when scoring the trained CLIP encoder. The extra-object passes use the full caption; they do **not** learn separate object-to-phrase labels.
 
 ## Training network and losses
 
@@ -44,13 +50,17 @@ The baseline total is `MCA + 0.1 × MIR + 20 × MLM + 250 × MIM`. Notebook 01 c
 
 **CML** adds a margin penalty when the image is more similar to an approved wrong caption than to its correct caption: `max(0, 0.05 + similarity(image, negative) − similarity(image, positive))`, averaged over approved pairs and added at weight 1. The CML-only run used approved negatives for 162 of 1,000 COCO pairs. In the mixed-data selection, 83 of 1,000 pairs matched the approved review file, all from COCO.
 
-**Individual object masking** keeps the usual main MACCO loss and adds one image-reconstruction pass per valid extra OWL-ViT box. Its auxiliary loss is `0.25 × 250 × mean(extra-object MIM)`. A separate box has its own patch mask; boxes are not merged into one mask. Notebook 05 tests this addition without CML or training noise. Notebook 06 tests it on top of both.
+The mixed run joins reviewed negatives to the fixed training rows by image path and exact positive caption. It excludes unapproved or token-identical candidates; only rows with a matching approved negative contribute to CML.
+
+**Individual object masking** keeps the usual main MACCO loss and adds one image-reconstruction pass per valid extra OWL-ViT box. Its auxiliary loss is `0.25 × 250 × mean(extra-object MIM)`. A separate box has its own patch mask; boxes are not merged into one mask. Notebook 05 tests this addition without CML or training noise; notebook 06 tests it as Arm C, after Arm B. The final Arm B uses no OWL-ViT boxes or extra-object loss.
 
 ## Evaluation and how to read the tables
 
 All arms use fixed 500-pair COCO and Talk2Car validation/test retrieval pools. COCO below shows image→text and text→image **Recall@1**; Talk2Car shows both directions at **Recall@5**. The [full comparison CSV](../../results/independent_macco_baseline_comparison.csv) also contains Recall@5/10 where applicable and validation results. Sugar-Crepe tests changed relations (1,406 cases) and attributes (2,146); Winoground Group uses 171 cases and MMVP Avg. uses 135 pairs. Each is scored clean and with the same fixed Gaussian pixel corruption (σ = 0.07). **Higher is better.** Each cell below is `clean / noisy`, in percent.
 
 The three **Mixed + noise** rows are means over training seeds 0, 1, and 2. Other rows are single trained runs. The baseline itself has one training seed, so differences from it are descriptive, not a significance test. Standard deviations for the combined arms are in the [full CSV](../../results/independent_macco_baseline_comparison.csv); the [per-seed scores](../../results/independent_macco_combined_per_seed_comparison.csv) and [three-seed summary](../../results/independent_macco_combined_multi_seed_summary.csv) retain the underlying results.
+
+Notebook 06 isolates the effect of CML (B versus A) and then extra object masks (C versus B) under a fixed data mix and noise schedule. It does not separately isolate the effects of mixing datasets and adding noise. The baseline-to-Arm B comparison also spans one-seed and three-seed results.
 
 ## Results
 
@@ -90,17 +100,17 @@ These rows are three-seed means. Their matched controls share the same mixed dat
 
 | Training arm | COCO I→T R@1 | COCO T→I R@1 | Talk2Car I→T R@5 | Talk2Car T→I R@5 |
 |---|---:|---:|---:|---:|
-| Mixed + noise, four losses | 64.7 / 62.0 | 60.3 / 57.6 | 5.1 / 4.1 | 7.5 / 10.3 |
-| Mixed + noise + CML | 64.8 / 61.7 | 60.2 / 57.5 | 5.1 / 4.1 | 7.4 / 10.6 |
-| Mixed + noise + CML + masks | 64.6 / 61.5 | 60.1 / 57.6 | 5.3 / 4.1 | 7.3 / 10.4 |
+| Arm A — mixed + noise, four losses | 64.7 / 62.0 | 60.3 / 57.6 | 5.1 / 4.1 | 7.5 / 10.3 |
+| **Arm B — Arm A + CML (final)** | 64.8 / 61.7 | 60.2 / 57.5 | 5.1 / 4.1 | 7.4 / 10.6 |
+| Arm C — Arm B + individual masks | 64.6 / 61.5 | 60.1 / 57.6 | 5.3 / 4.1 | 7.3 / 10.4 |
 
 #### Compositional and pair tests
 
 | Training arm | Sugar relation | Sugar attribute | Winoground Group | MMVP Avg. |
 |---|---:|---:|---:|---:|
-| Mixed + noise, four losses | 69.559 / 69.440 | 71.087 / 70.547 | 8.577 / 6.823 | 20.247 / 15.556 |
-| Mixed + noise + CML | 69.488 / 69.488 | 71.118 / 70.703 | 8.577 / 7.018 | 20.494 / 15.556 |
-| Mixed + noise + CML + masks | 69.678 / 69.606 | 71.049 / 70.610 | 8.577 / 7.018 | 20.247 / 15.802 |
+| Arm A — mixed + noise, four losses | 69.559 / 69.440 | 71.087 / 70.547 | 8.577 / 6.823 | 20.247 / 15.556 |
+| **Arm B — Arm A + CML (final)** | 69.488 / 69.488 | 71.118 / 70.703 | 8.577 / 7.018 | 20.494 / 15.556 |
+| Arm C — Arm B + individual masks | 69.678 / 69.606 | 71.049 / 70.610 | 8.577 / 7.018 | 20.247 / 15.802 |
 
 ### Matched addition effects
 
@@ -109,8 +119,8 @@ The following differences compare the **adjacent matched arms**, not each arm wi
 | Addition and comparator | COCO I→T noisy | Talk2Car I→T clean | Talk2Car T→I noisy | Sugar relation noisy |
 |---|---:|---:|---:|---:|
 | Individual masks − mixed single box (one seed) | −0.400 | 0.000 | +1.600 | +0.142 |
-| CML − mixed + noise four losses (three-seed mean) | −0.267 | 0.000 | +0.267 | +0.047 |
-| Individual masks − mixed + noise + CML (three-seed mean) | −0.200 | +0.200 | −0.200 | +0.119 |
+| Arm B − Arm A: add CML (three-seed mean) | −0.267 | 0.000 | +0.267 | +0.047 |
+| Arm C − Arm B: add individual masks (three-seed mean) | −0.200 | +0.200 | −0.200 | +0.119 |
 
 ## What the ablations show
 
@@ -119,10 +129,10 @@ The following differences compare the **adjacent matched arms**, not each arm wi
 - **Talk2Car training data:** Clean Talk2Car image→text R@5 rises from 2.4 to 6.0, while COCO retrieval and clean Talk2Car text→image fall. The data change therefore improves one direction of the traffic task at a cost elsewhere.
 - **Individual masks:** Extra objects are reconstructed separately. Against the matched single-box control, noisy Talk2Car text→image R@5 rises by 1.6 points, while noisy COCO image→text R@1 falls by 0.4. The result does not establish a broad benefit or object-specific phrase grounding.
 
-## Final combined outcome
+## Final model: Arm B
 
-The final arm combines mixed data, pixel noise, CML, and individual masks. Its three-seed mean is 5.3 versus the baseline's 2.4 on clean Talk2Car image→text R@5, but 7.3 versus 13.6 on clean Talk2Car text→image R@5, and 15.802 versus 19.259 on noisy MMVP. It does not clearly surpass the baseline across tasks.
+Arm B combines mixed data, pixel noise, and CML with the original four losses. Its three-seed mean is 5.1 versus the baseline's 2.4 on clean Talk2Car image→text R@5, but 7.4 versus 13.6 on clean Talk2Car text→image R@5, and 15.556 versus 19.259 on noisy MMVP. Its clean COCO image→text R@1 is 64.8, equal to baseline. These results support traffic image→text improvement, not a claim of broad superiority.
 
-Within notebook 06's matched arms, CML changes mean COCO clean image→text R@1 by only +0.133 points; adding masks changes clean Talk2Car image→text R@5 by +0.200 and clean COCO image→text R@1 by −0.200. The CML review matches only 83 COCO pairs in the mixed selection. Seed spread matters: noisy Talk2Car text→image R@5 has a standard deviation near 2.8 points for the final arm.
+Against Arm A, CML changes mean COCO clean image→text R@1 by only +0.133 points. The CML review matches 83 COCO pairs in the mixed selection. Noisy Talk2Car text→image R@5 varies substantially between training seeds (standard deviation 2.905 points for Arm B). Arm C remains the matched object-mask ablation; its additional masks show mixed changes and are not selected for the final model.
 
 The [readable baseline comparison](../../results/independent_macco_baseline_comparison_readable.md) groups every displayed benchmark, and the [compact CSV](../../results/independent_macco_baseline_comparison_compact.csv) retains numeric clean/noisy scores and differences from baseline.
