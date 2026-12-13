@@ -1,13 +1,14 @@
 # MACCO baseline comparison — quick view
 
-Scores are percentages. Each cell shows **clean / noisy**. Bold values exceed the baseline on the same fixed cases; bold is a visual marker, not a significance test. The [full CSV](independent_macco_baseline_comparison.csv) retains all 60 evaluation rows, including Recall@10.
+Scores are percentages; each table cell shows **clean / noisy**. Bold values exceed the fixed baseline on the same cases, without implying statistical significance. The three **Mixed + noise** rows are means over training seeds 0, 1, and 2; other variants are single runs. The [full CSV](independent_macco_baseline_comparison.csv) retains all 60 evaluation cases and the three-seed standard deviations. [Per-seed scores](independent_macco_combined_per_seed_comparison.csv) are available separately.
 
 ## Result patterns
 
 - **Pixel noise:** COCO clean image→text R@1 rises 1.2 points, COCO noisy text→image R@1 rises 1.0 point, and noisy Sugar-Crepe Attribute rises 1.408 points. Clean Talk2Car text→image R@5 falls 6.0 points.
 - **Talk2Car data:** Talk2Car clean image→text R@5 rises 3.6 points, while COCO clean image→text and text→image R@1 fall 2.0 and 2.4 points. In the mixed-data control, Talk2Car clean image→text rises 3.8 points but clean text→image falls 7.2 points.
-- **CML:** Adding it to the mixed-data and noise run raises COCO clean image→text R@1 by 0.4 point and Talk2Car clean image→text R@5 by 0.2 point. Most other scores are unchanged or move only slightly.
-- **Individual object masks:** Against the matched mixed-data control, Talk2Car text→image R@5 rises 0.4 point clean and 1.6 points noisy, while COCO noisy image→text R@1 falls 0.4 point. Changes across the other benchmarks are mixed.
+- **CML with mixed data and noise:** Across three seeds, it changes COCO clean image→text R@1 by +0.133 point, noisy image→text R@1 by −0.267 point, and Talk2Car clean image→text R@5 by 0.000 point relative to the matched four-loss arm. The changes do not show a consistent gain.
+- **Individual object masks:** Against the matched single-box control, Talk2Car noisy text→image R@5 rises 1.6 points while COCO noisy image→text R@1 falls 0.4 point. In the three-seed mixed-data, noise, and CML run, masks change Talk2Car clean image→text R@5 by +0.200 point and COCO clean image→text R@1 by −0.200 point relative to its matched CML arm.
+- **Winoground and MMVP:** The three-seed masked arm raises noisy Winoground Group by 0.585 point against baseline, while noisy MMVP Avg. falls 3.457 points.
 
 ## COCO
 
@@ -22,9 +23,9 @@ Scores are percentages. Each cell shows **clean / noisy**. Bold values exceed th
 | Talk2Car data | 62.8 / 61.4 | 59.4 / 57.2 |
 | Mixed, single box | **65.0** / 62.0 | 59.6 / 57.2 |
 | Mixed, individual object masks | **65.0** / 61.6 | 59.4 / 57.2 |
-| Mixed + noise, 4 losses | **65.6** / 62.2 | 59.8 / 57.4 |
-| Mixed + noise + CML | **66.0** / 62.2 | 59.8 / 57.2 |
-| Mixed + noise + CML + individual masks | **65.8** / 62.0 | 60.0 / 57.4 |
+| Mixed + noise, 4 losses | 64.7 / 62.0 | 60.3 / 57.6 |
+| Mixed + noise + CML | 64.8 / 61.7 | 60.2 / 57.5 |
+| Mixed + noise + CML + individual masks | 64.6 / 61.5 | 60.1 / 57.6 |
 
 <details>
 <summary>COCO validation</summary>
@@ -38,9 +39,9 @@ Scores are percentages. Each cell shows **clean / noisy**. Bold values exceed th
 | Talk2Car data | 59.2 / 58.4 | 55.8 / 57.4 |
 | Mixed, single box | 61.6 / 59.4 | 56.2 / 57.2 |
 | Mixed, individual object masks | 61.6 / 59.2 | 56.0 / 57.6 |
-| Mixed + noise, 4 losses | 61.2 / 59.4 | 57.2 / 57.0 |
-| Mixed + noise + CML | 61.4 / 59.6 | 57.2 / 57.0 |
-| Mixed + noise + CML + individual masks | 61.2 / 59.8 | 56.8 / 57.0 |
+| Mixed + noise, 4 losses | 61.2 / 58.9 | 57.2 / 57.4 |
+| Mixed + noise + CML | 61.4 / 59.1 | 57.1 / 57.3 |
+| Mixed + noise + CML + individual masks | 61.2 / 59.1 | 57.2 / 57.4 |
 
 </details>
 
@@ -57,9 +58,9 @@ Scores are percentages. Each cell shows **clean / noisy**. Bold values exceed th
 | Talk2Car data | **6.0** / **3.8** | 8.4 / **11.4** |
 | Mixed, single box | **6.2** / **3.8** | 6.4 / 8.8 |
 | Mixed, individual object masks | **6.2** / **3.8** | 6.8 / **10.4** |
-| Mixed + noise, 4 losses | **5.0** / **4.0** | 7.6 / **13.4** |
-| Mixed + noise + CML | **5.2** / **4.0** | 7.6 / **13.4** |
-| Mixed + noise + CML + individual masks | **5.2** / **3.6** | 7.4 / **13.2** |
+| Mixed + noise, 4 losses | **5.1** / **4.1** | 7.5 / **10.3** |
+| Mixed + noise + CML | **5.1** / **4.1** | 7.4 / **10.6** |
+| Mixed + noise + CML + individual masks | **5.3** / **4.1** | 7.3 / **10.4** |
 
 <details>
 <summary>Talk2Car validation</summary>
@@ -73,9 +74,9 @@ Scores are percentages. Each cell shows **clean / noisy**. Bold values exceed th
 | Talk2Car data | **7.2** / **5.2** | 12.8 / 8.8 |
 | Mixed, single box | **7.2** / **4.8** | 19.4 / **19.2** |
 | Mixed, individual object masks | **7.0** / **4.8** | 18.8 / **19.0** |
-| Mixed + noise, 4 losses | **6.6** / **6.0** | 9.6 / **18.4** |
-| Mixed + noise + CML | **6.6** / **6.0** | 9.6 / **18.4** |
-| Mixed + noise + CML + individual masks | **6.2** / **5.8** | 9.6 / **18.4** |
+| Mixed + noise, 4 losses | **7.1** / **5.6** | 10.3 / **18.6** |
+| Mixed + noise + CML | **7.0** / **5.6** | 10.4 / **18.6** |
+| Mixed + noise + CML + individual masks | **6.9** / **5.5** | 9.5 / **18.7** |
 
 </details>
 
@@ -90,9 +91,9 @@ Scores are percentages. Each cell shows **clean / noisy**. Bold values exceed th
 | Talk2Car data | **70.768** / **69.630** | 70.261 / 70.169 |
 | Mixed, single box | 69.417 / **68.919** | 71.213 / 70.010 |
 | Mixed, individual object masks | 69.559 / **69.061** | 71.252 / 69.811 |
-| Mixed + noise, 4 losses | 69.417 / **69.346** | 71.000 / 70.647 |
-| Mixed + noise + CML | 69.417 / **69.417** | 71.084 / **70.705** |
-| Mixed + noise + CML + individual masks | 69.417 / **69.772** | 70.932 / 70.635 |
+| Mixed + noise, 4 losses | 69.559 / **69.440** | 71.087 / 70.547 |
+| Mixed + noise + CML | 69.488 / **69.488** | 71.118 / **70.703** |
+| Mixed + noise + CML + individual masks | 69.678 / **69.606** | 71.049 / 70.610 |
 
 ## Winoground and MMVP
 
@@ -105,6 +106,6 @@ Scores are percentages. Each cell shows **clean / noisy**. Bold values exceed th
 | Talk2Car data | 7.018 / 5.848 | 15.556 / 17.037 |
 | Mixed, single box | **8.772** / 5.848 | 17.037 / 17.037 |
 | Mixed, individual object masks | **8.772** / 5.848 | 17.037 / 17.037 |
-| Mixed + noise, 4 losses | **8.772** / **7.018** | **22.222** / 14.074 |
-| Mixed + noise + CML | **8.772** / **7.018** | **22.222** / 14.074 |
-| Mixed + noise + CML + individual masks | **8.772** / **7.602** | **21.481** / 14.074 |
+| Mixed + noise, 4 losses | **8.577** / **6.823** | **20.247** / 15.556 |
+| Mixed + noise + CML | **8.577** / **7.018** | **20.494** / 15.556 |
+| Mixed + noise + CML + individual masks | **8.577** / **7.018** | **20.247** / 15.802 |
