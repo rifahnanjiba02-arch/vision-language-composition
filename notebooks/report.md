@@ -12,26 +12,24 @@ The baseline selects 1,000 distinct COCO train images from the authors' annotate
 
 Training noise is added after image crop and resize in pixel space, with Gaussian standard deviation `0.07`, and pixels are clamped to `[0, 1]`. Notebook 03 applies it to every training image; notebook 06 applies it independently to each image with probability `0.5` in all three arms. The clean image remains the reconstruction target. The final Arm B uses this 50% schedule.
 
-## Ablation series: notebooks 00–05
+## Components and comparisons: notebooks 00–06
 
-| Notebook | Training pairs | Change being tested | Comparison that answers the question |
+**Notebook 00 defines the baseline:** COCO data, the original four MACCO losses and weights, the original image/text masking path, and no CML, training noise, or OWL-ViT extra masks. Notebooks 01–04 each start a fresh model and change the listed setting relative to 00. Notebook 05 uses its own matched mixed-data control to test masks. Notebook 06 tests additions in three matched arms across training seeds 0, 1, and 2.
+
+| Notebook or arm | Training pairs | Losses and components used | Direct outcome comparison |
 |---|---|---|---|
-| [00 Baseline](00_original_macco_baseline.ipynb) | 1,000 COCO | Original four MACCO losses and weights | Reference for all scores |
-| [01 W1 weights](01_loss_weights_only.ipynb) | Same COCO pairs | Increase MIR weight 0.1→0.2 and MLM weight 20→25 | 01 versus 00 |
-| [02 CML](02_cml_only.ipynb) | Same COCO pairs | Add reviewed-negative caption margin loss | 02 versus 00 |
-| [03 Pixel noise](03_input_pixel_noise_only.ipynb) | Same COCO pairs | Add Gaussian pixel noise (σ = 0.07) to every training image | 03 versus 00 |
-| [04 Talk2Car](04_traffic_data_only.ipynb) | 1,000 Talk2Car pairs | Replace the training data; derive masking tags from expressions and official target boxes | 04 versus 00, with the data change in mind |
-| [05 Individual masks](05_mixed_data_owlvit_multi_mask.ipynb) | 500 COCO + 500 Talk2Car | Compare a four-loss control with separate OWL-ViT extra-object reconstruction masks | Mask arm versus its **matched control** |
+| [00 Baseline](00_original_macco_baseline.ipynb) | 1,000 COCO | MCA + MIR + MLM + MIM at original weights; original masks | Reference run |
+| [01 W1 weights](01_loss_weights_only.ipynb) | Same 1,000 COCO | Same four losses and masks; MIR weight 0.1→0.2 and MLM weight 20→25 | 01 versus 00: joint weight change |
+| [02 CML](02_cml_only.ipynb) | Same 1,000 COCO | Original four losses and masks + reviewed-negative CML | 02 versus 00: CML addition |
+| [03 Pixel noise](03_input_pixel_noise_only.ipynb) | Same 1,000 COCO | Original four losses and masks + σ = 0.07 noise on every training image | 03 versus 00: training noise |
+| [04 Talk2Car](04_traffic_data_only.ipynb) | 1,000 Talk2Car | Original four losses; target boxes and rule-based expression tags for masking | 04 versus 00: training data and its annotations |
+| [05 Control](05_mixed_data_owlvit_multi_mask.ipynb) | 500 COCO + 500 Talk2Car | Original four losses; original target-box masking; no CML or training noise | Matched reference for 05 mask arm |
+| [05 Mask arm](05_mixed_data_owlvit_multi_mask.ipynb) | Same mixed 1,000 | 05 control + separate OWL-ViT extra-object masks and auxiliary MIM | Mask arm versus 05 control |
+| [06 Arm A](06_mixed_traffic_pixel_noise_cml.ipynb) | Same mixed 1,000 | Original four losses + σ = 0.07 noise with 50% chance per image | Matched reference for 06 B |
+| **[06 Arm B (final)](06_mixed_traffic_pixel_noise_cml.ipynb)** | Same mixed 1,000 | Arm A + reviewed-negative CML | B versus A: CML addition |
+| [06 Arm C](06_mixed_traffic_pixel_noise_cml.ipynb) | Same mixed 1,000 | Arm B + separate OWL-ViT extra-object masks and auxiliary MIM | C versus B: mask addition |
 
-These are controlled **additions and setting changes**. Notebook 01 changes two weights together, so it does not isolate either coefficient. Notebook 04 changes the training domain and its masking annotations together. We did not remove MCA, MIR, MLM, or MIM one at a time.
-
-## Final combined experiment: notebook 06
-
-| Training pairs | Matched arms | Comparison | Repeats |
-|---|---|---|---:|
-| 500 COCO + 500 Talk2Car | Arm A: four losses + pixel noise → **Arm B: +CML** → Arm C: +individual object masks | Adjacent arms within the same seed | 3 seeds (0, 1, 2) |
-
-The final selected model is **Arm B**: original four losses, mixed data, pixel noise, and CML. Arm A is its matched control. Arm C tests the additional object-mask method; its masks are not part of the final model.
+Notebook 01 changes two weights together, so it cannot isolate either coefficient. Notebook 04 changes the training domain and its masking annotations together. We did not remove MCA, MIR, MLM, or MIM one at a time. The final selected model is **Arm B**; OWL-ViT masks are evaluated in Arms 05 Mask and 06 C but are not part of the final model.
 
 Talk2Car training uses official referring expressions and target boxes. Its object, relation, and attribute tags are rule-based. Only the object-mask ablation arms use OWL-ViT: in [05](05_mixed_data_owlvit_multi_mask.ipynb), it finds up to three additional objects mentioned in an expression. It found extra boxes in 257 of 500 selected Talk2Car rows; 599 separate object masks survived the training crop per epoch. OWL-ViT supplies boxes during those arms' training and is not used when scoring the trained CLIP encoder. The extra-object passes use the full caption; they do **not** learn separate object-to-phrase labels.
 
@@ -124,10 +122,19 @@ The following differences compare the **adjacent matched arms**, not each arm wi
 
 ## What the ablations show
 
-- **W1 weights and standalone CML:** Their scores are close to baseline or move in different directions across tests; neither is a clear general improvement.
-- **Pixel noise:** It helps selected noisy scores, including Sugar-Crepe Attribute (+1.408 points versus baseline), but harms clean Talk2Car text→image R@5 (−6.0 points). It is not a uniform robustness gain.
-- **Talk2Car training data:** Clean Talk2Car image→text R@5 rises from 2.4 to 6.0, while COCO retrieval and clean Talk2Car text→image fall. The data change therefore improves one direction of the traffic task at a cost elsewhere.
-- **Individual masks:** Extra objects are reconstructed separately. Against the matched single-box control, noisy Talk2Car text→image R@5 rises by 1.6 points, while noisy COCO image→text R@1 falls by 0.4. The result does not establish a broad benefit or object-specific phrase grounding.
+All changes below are **percentage points**. The comparator is notebook 00 for 01–04; notebooks 05 and 06 use their matched arms. These selected results show both an improvement and its limit, rather than treating any one score as a general win.
+
+| Tested change | Evidence from the direct comparison | Reading |
+|---|---|---|
+| 01: increase MIR and MLM weights | Clean COCO text→image R@1 **+1.2**; noisy COCO text→image R@1 **−0.6** | The two-weight change helps one clean retrieval score but does not improve the noisy version. |
+| 02: add CML on COCO | Clean COCO image→text and text→image R@1 both **unchanged**; noisy COCO text→image R@1 **+0.2** | With approved negatives on 162/1,000 pairs, standalone CML has little measured effect. |
+| 03: add training noise on every COCO image | Noisy Sugar-Crepe Relation **+1.707** and Attribute **+1.408**; clean Talk2Car text→image R@5 **−6.0** | Noise helps these compositional corruption tests but costs traffic retrieval in one direction. |
+| 04: train on Talk2Car instead of COCO | Clean Talk2Car image→text R@5 **+3.6**; clean Talk2Car text→image R@5 **−5.2**; clean COCO text→image R@1 **−2.4** | The traffic gain is direction-specific and comes with losses elsewhere. |
+| 05: add individual OWL-ViT masks to the mixed control | Noisy Talk2Car text→image R@5 **+1.6**; noisy COCO image→text R@1 **−0.4**; clean Talk2Car image→text R@5 **unchanged** | The one-seed mask result is mixed; it does not establish better object-to-phrase grounding. |
+| 06 B versus A: add CML to mixed data + noise | Clean COCO image→text R@1 **+0.133**; noisy COCO image→text R@1 **−0.267**; clean Talk2Car image→text R@5 **unchanged** | The matched three-seed test gives little evidence that CML drives the combined model's gains. |
+| 06 C versus B: add individual masks | Noisy Sugar-Crepe Relation **+0.119**; noisy COCO image→text R@1 **−0.2** | Extra masks again give small, mixed changes, so Arm B remains the final choice. |
+
+**Cross-run pattern:** Arm B exceeds the single-seed baseline by **+2.733** on clean Talk2Car image→text R@5 and **+2.276** on noisy Sugar-Crepe Relation, while falling **−6.2** on clean Talk2Car text→image R@5 and **−3.703** on noisy MMVP. The stronger noisy relation score is already present in Arm A (+2.228 versus baseline), so it should not be attributed to CML alone. Baseline-to-Arm B differences describe a combined data/noise/loss change across different numbers of training seeds, not a single-component causal effect.
 
 ## Final model: Arm B
 
